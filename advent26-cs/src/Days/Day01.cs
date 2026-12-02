@@ -3,29 +3,26 @@ namespace AdventOfCode.Days;
 [Day(1)]
 public sealed class Day01 : ISolver
 {
-    public string PartOne(string input)
-    {
-        long sum = 0;
-        foreach (ReadOnlySpan<char> line in input.AsSpan().EnumerateLines())
-        {
-            if (!line.IsEmpty)
-            {
-                sum += long.Parse(line);
-            }
-        }
-        return sum.ToString();
-    }
+public string PartOne(string input) => Solve(input, descending: true);
 
-    public string PartTwo(string input)
+    public string PartTwo(string input) => Solve(input, descending: false);
+
+    private static string Solve(string input, bool descending)
     {
-        long sum = 0;
-        foreach (ReadOnlySpan<char> line in input.AsSpan().EnumerateLines())
-        {
-            if (!line.IsEmpty)
-            {
-                sum += long.Parse(line);
-            }
-        }
-        return sum.ToString();
+        var groups = input
+            .Split('\n')
+            .Select(int.Parse)
+            .GroupBy(value => value);
+
+        var ordered = descending
+            ? groups.OrderByDescending(g => g.Count())
+            : groups.OrderBy(g => g.Count());
+
+        var topThree = ordered
+            .Select(g => g.Key)
+            .Take(3)
+            .ToArray();
+
+        return (topThree[0] * topThree[1] * topThree[2]).ToString();
     }
 }
