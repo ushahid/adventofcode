@@ -74,7 +74,7 @@ try
         string input = PuzzleInput.Load(day, runAll ? null : inputArg);
         ISolver solver = factory();
 
-        Console.WriteLine($"--- Day {day:D2} ---");
+        Console.WriteLine($"========== Day {day:D2} ==========");
         if (partArg is null or 1)
         {
             RunTimed("Part 1", () => solver.PartOne(input));
