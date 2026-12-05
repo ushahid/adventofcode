@@ -1,4 +1,5 @@
-using MoreLinq;
+using Combinatorics.Collections;
+
 namespace AdventOfCode.Days;
 
 
@@ -97,11 +98,7 @@ public sealed class Day05 : ISolver
         var results = new HashSet<int>();
         for (int i = 0; i < 3; i++)
         {
-            var perms = Enumerable.Range(0, i + 1)
-                        .Aggregate(
-                            Enumerable.Repeat(Enumerable.Empty<Operation>(), 1),
-                            (acc, _) => acc.SelectMany(seq => ops, (seq, op) => seq.Append(op))
-                        );
+            var perms = new Variations<Operation>(ops, i + 1, GenerateOption.WithRepetition);
             foreach(var perm in perms)
             {
                 var result = 0;
@@ -121,7 +118,6 @@ public sealed class Day05 : ISolver
         var visited = new HashSet<int> { 0 };
         var queue = new Queue<int>();
         queue.Enqueue(0);
-
         while (queue.Count > 0)
         {
             var current = queue.Dequeue();
