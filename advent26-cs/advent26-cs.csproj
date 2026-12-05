@@ -11,4 +11,8 @@
   <ItemGroup>
     <Compile Include="src/**/*.cs" />
   </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="morelinq" Version="4.4.0" />
+  </ItemGroup>
 </Project>
