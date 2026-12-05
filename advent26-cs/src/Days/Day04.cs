@@ -1,5 +1,3 @@
-using System.ComponentModel.DataAnnotations;
-
 namespace AdventOfCode.Days;
 
 [Day(4)]
@@ -7,16 +5,16 @@ public sealed class Day04 : ISolver
 {
     private static bool MatchPattern(string input, int length)
     {
-        for (var remainder = 0; remainder < length; remainder++)
+        for (var rem = 0; rem < length; rem++)
         {
-            char? expected = null;
-            for (var idx = remainder; idx < input.Length; idx += length)
+            char? ch = null;
+            for (var idx = rem; idx < input.Length; idx += length)
             {
                 if (input[idx] == '?')
                     continue;
-                if (expected is null)
-                    expected = input[idx];
-                else if (expected != input[idx])
+                if (ch is null)
+                    ch = input[idx];
+                else if (ch != input[idx])
                     return false;
             }
         }
