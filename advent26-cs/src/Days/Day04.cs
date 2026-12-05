@@ -25,7 +25,7 @@ public sealed class Day04 : ISolver
     {
         var lines = input.Split("\n");
         var total = 0;
-        foreach(var line in lines)
+        foreach (var line in lines)
         {
             var i = 1;
             while (i < line.Length)
