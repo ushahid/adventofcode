@@ -90,6 +90,7 @@ try
 catch (Exception ex)
 {
     Console.Error.WriteLine(ex.Message);
+    Console.WriteLine(ex.StackTrace); 
     return 1;
 }
 
