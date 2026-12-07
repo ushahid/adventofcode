@@ -91,6 +91,13 @@ public sealed class Day06 : ISolver
         return (-1, -1);
     }
 
+    private static (int u, int v) Orient(int r, int c, bool swapAxes, bool flipR, bool flipC)
+    {
+        int rr = flipR ? -r : r;
+        int cc = flipC ? -c : c;
+        return swapAxes ? (cc, rr) : (rr, cc);
+    }
+
 
     public string PartTwo(string input)
     {
@@ -106,23 +113,26 @@ public sealed class Day06 : ISolver
         long x2 = 29, y2 = 59;
         long x3 = 56, y3 = 35;
 
-        // Solve affine transformation:
-        // x = a*r + b*c + tx
-        // y = d*r + e*c + ty
-        long det = (r1 - r3) * (c2 - c3) - (r2 - r3) * (c1 - c3);
+        bool[] bools = [false, true];
+        foreach (bool swapAxes in bools)
+        foreach (bool flipR in bools)
+        foreach (bool flipC in bools)
+        {
+            var (u1, v1) = Orient(r1, c1, swapAxes, flipR, flipC);
+            var (u2, v2) = Orient(r2, c2, swapAxes, flipR, flipC);
+            var (u3, v3) = Orient(r3, c3, swapAxes, flipR, flipC);
 
-        long a = ((x1 - x3) * (c2 - c3) - (x2 - x3) * (c1 - c3)) / det;
-        long b = ((r1 - r3) * (x2 - x3) - (r2 - r3) * (x1 - x3)) / det;
-        long tx = x1 - a * r1 - b * c1;
+            bool match2 = (u2 - u1) == x2 - x1 && (v2 - v1) == y2 - y1;
+            bool match3 = (u3 - u1) == x3 - x1 && (v3 - v1) == y3 - y1;
 
-        long d = ((y1 - y3) * (c2 - c3) - (y2 - y3) * (c1 - c3)) / det;
-        long e = ((r1 - r3) * (y2 - y3) - (r2 - r3) * (y1 - y3)) / det;
-        long ty = y1 - d * r1 - e * c1;
-
-        // Apply transformation to light 2026
-        long finalX = a * rTarget + b * cTarget + tx;
-        long finalY = d * rTarget + e * cTarget + ty;
-
-        return $"{finalX},{finalY}";
+            if (match2 && match3)
+            {
+                var (uT, vT) = Orient(rTarget, cTarget, swapAxes, flipR, flipC);
+                long finalX = x1 + (uT - u1);
+                long finalY = y1 + (vT - v1);
+                return $"{finalX},{finalY}";
+            }
+        }
+        return "No valid transformation";
     }
 }
