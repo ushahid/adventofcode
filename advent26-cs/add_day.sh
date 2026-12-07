@@ -35,12 +35,12 @@ public sealed class Day${padded} : ISolver
 {
     public string PartOne(string input)
     {
-        throw new NotImplementedException();
+        return "Not Implemented";
     }
 
     public string PartTwo(string input)
     {
-        throw new NotImplementedException();
+        return "Not Implemented";
     }
 }
 EOF
