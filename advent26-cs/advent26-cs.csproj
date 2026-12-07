@@ -14,5 +14,6 @@
 
   <ItemGroup>
     <PackageReference Include="Combinatorics" Version="2.0.0" />
+    <PackageReference Include="Microsoft.Z3" Version="4.12.2" />
   </ItemGroup>
 </Project>

@@ -3,6 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace AdventOfCode.Days;
 using System.Text.RegularExpressions;
 using System.Diagnostics;
+using Microsoft.Z3;
 
 public abstract record Direction
 {
@@ -66,14 +67,15 @@ public sealed class Day07 : ISolver
                     {
                         map[key] = [];
                     }
-                    string[] arr = [match.Groups[2].Value, match.Groups[3].Value];
-                    arr.Sort();
                     map[key] = [.. map[key], new Direction.Between(
-                            arr[0],
-                            arr[1]
+                            match.Groups[2].Value,
+                            match.Groups[3].Value
                         )];
                 } else 
                     throw new FormatException($"Could not parse {line}");
+            } else
+            {
+                throw new FormatException($"Could not parse {line}");
             }
         }
         return map;
@@ -85,15 +87,12 @@ public sealed class Day07 : ISolver
             ((A.X + B.X) / 2, (A.Y + B.Y) / 2);
     static (int, int)? Resolve(string key, Dictionary<string, List<Direction>> map)
     {
-        Console.WriteLine($"Looking for {key}");
         if (!map.ContainsKey(key))
         {
-            Console.WriteLine($"{key} not found");
             return null;
         }
         foreach (var dir in map[key])
         {
-            Console.WriteLine($"{key} {dir}");
             switch (dir)
             {
                 case Direction.At(int X, int Y):
@@ -131,43 +130,59 @@ public sealed class Day07 : ISolver
     public string PartTwo(string input)
     {
         var map = ParseInput(input);
-        bool someMatch;
-        var merged = new HashSet<(string, string)>();
-        var keys = map.Keys.ToArray();
-        keys.Sort();
-        do
+
+        var locations = new Dictionary<string, RealExpr>();
+        using Context ctx = new Context();
+        Solver solver = ctx.MkSolver();
+
+        RealExpr GetOrCreate(string name)
         {
-            someMatch = false;
-            for (var i = 0; i < keys.Length; i++)
+            if (!locations.TryGetValue(name, out var expr))
             {
-                for (var j = i + 1; j < keys.Length; j++)
-                {
-                    var match = false;
-                    foreach (var v1 in map[keys[i]])
-                    {
-                        foreach (var v2 in map[keys[j]])
-                        {
-                            if (v1 == v2)
-                                match = true;
-                        }
-                    }
-                    if (match && merged.Add((keys[i], keys[j])))
-                    {
-                        List<Direction> mix = [.. map[keys[i]], .. map[keys[j]]];
-                        map[keys[i]] = [.. mix];
-                        map[keys[j]] = [.. mix];
-                        someMatch = true;
-                    }
-                }
-            }        
-        } while (someMatch);
-        
-        var res = Resolve("X", map);
-        if (res is null)
-        {
-            throw new UnreachableException("Could not find X");
+                expr = ctx.MkRealConst(name);
+                locations[name] = expr;
+            }
+            return expr;
         }
-        (var X, var Y) = res.GetValueOrDefault();
-        return $"{X},{Y}";
+
+        foreach(var (key, vals) in map)
+        {
+            foreach (var dir in vals)
+            {
+                switch (dir)
+                {
+                    case Direction.At(int X, int Y):
+                        solver.Add(ctx.MkEq(GetOrCreate($"{key}_X"), ctx.MkInt(X)));
+                        solver.Add(ctx.MkEq(GetOrCreate($"{key}_Y"), ctx.MkInt(Y)));
+                        break;
+                    case Direction.From(int X, int Y, string Source):
+                        solver.Add(ctx.MkEq(GetOrCreate($"{key}_X"), ctx.MkAdd(GetOrCreate($"{Source}_X"), ctx.MkInt(X))));
+                        solver.Add(ctx.MkEq(GetOrCreate($"{key}_Y"), ctx.MkAdd(GetOrCreate($"{Source}_Y"), ctx.MkInt(Y))));
+                        break;
+                    case Direction.Between(string A, string B):
+                        solver.Add(ctx.MkEq(
+                            ctx.MkMul(ctx.MkInt(2), GetOrCreate($"{key}_X")),
+                            ctx.MkAdd(GetOrCreate($"{A}_X"), GetOrCreate($"{B}_X"))));
+                        solver.Add(ctx.MkEq(
+                            ctx.MkMul(ctx.MkInt(2), GetOrCreate($"{key}_Y")),
+                            ctx.MkAdd(GetOrCreate($"{A}_Y"), GetOrCreate($"{B}_Y"))));
+                        break;
+                    default:
+                        throw new ArgumentOutOfRangeException(nameof(Direction));
+                }
+            }
+        }
+
+        if (solver.Check() == Status.SATISFIABLE)
+        {
+            Model model = solver.Model;
+            var x = model.Evaluate(GetOrCreate("X_X"));
+            var y = model.Evaluate(GetOrCreate("X_Y"));
+            return $"{x},{y}";
+        }
+        else
+        {
+            return "No solution exists";
+        }
     }
 }
