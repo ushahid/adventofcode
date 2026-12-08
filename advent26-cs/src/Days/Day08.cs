@@ -1,5 +1,3 @@
-using Microsoft.Z3;
-
 namespace AdventOfCode.Days.Day08;
 
 public record PassParameters(string Seed, long Start, int Length);
