@@ -28,7 +28,7 @@ if [[ -e "$input_file" ]]; then
 fi
 
 cat > "$solver_file" <<EOF
-namespace AdventOfCode.Days;
+namespace AdventOfCode.Days.Day${padded};
 
 [Day(${day})]
 public sealed class Day${padded} : ISolver

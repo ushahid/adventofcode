@@ -1,6 +1,6 @@
 using Combinatorics.Collections;
 
-namespace AdventOfCode.Days;
+namespace AdventOfCode.Days.Day05;
 
 
 public interface Operation

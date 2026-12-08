@@ -1,6 +1,5 @@
-namespace AdventOfCode.Days;
+namespace AdventOfCode.Days.Day03;
 using System.Linq;
-using Microsoft.VisualBasic;
 
 [Day(3)]
 public sealed class Day03 : ISolver

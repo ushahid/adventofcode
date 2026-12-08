@@ -1,4 +1,4 @@
-namespace AdventOfCode.Days;
+namespace AdventOfCode.Days.Day02;
 
 [Day(2)]
 public sealed class Day02 : ISolver

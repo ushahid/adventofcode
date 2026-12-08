@@ -1,24 +1,23 @@
-using System.ComponentModel.DataAnnotations;
+namespace AdventOfCode.Days.Day07;
 
-namespace AdventOfCode.Days;
 using System.Text.RegularExpressions;
 using System.Diagnostics;
 using Microsoft.Z3;
 
-public abstract record Direction
+public abstract record Operation
 {
-    public record At(int X, int Y) : Direction;
-    public record From(int X, int Y, string Source) : Direction;
-    public record Between(string A, string B) : Direction;
+    public record At(int X, int Y) : Operation;
+    public record From(int X, int Y, string Source) : Operation;
+    public record Between(string A, string B) : Operation;
 }
 
 
 [Day(7)]
 public sealed class Day07 : ISolver
 {
-    public static Dictionary<string, List<Direction>> ParseInput(string input)
+    public static Dictionary<string, List<Operation>> ParseInput(string input)
     {
-        var map = new Dictionary<string, List<Direction>>();
+        var map = new Dictionary<string, List<Operation>>();
         foreach(var line in input.Split("\n"))
         {
             if (line.Contains("at")){
@@ -31,7 +30,7 @@ public sealed class Day07 : ISolver
                     {
                         map[key] = [];
                     }
-                    map[key] = [.. map[key], new Direction.At(
+                    map[key] = [.. map[key], new Operation.At(
                         int.Parse(match.Groups[2].Value),
                         int.Parse(match.Groups[3].Value)
                         )];
@@ -48,7 +47,7 @@ public sealed class Day07 : ISolver
                     {
                         map[key] = [];
                     }
-                    map[key] = [.. map[key], new Direction.From(
+                    map[key] = [.. map[key], new Operation.From(
                         int.Parse(match.Groups[2].Value),
                         int.Parse(match.Groups[3].Value),
                         match.Groups[4].Value
@@ -67,7 +66,7 @@ public sealed class Day07 : ISolver
                     {
                         map[key] = [];
                     }
-                    map[key] = [.. map[key], new Direction.Between(
+                    map[key] = [.. map[key], new Operation.Between(
                             match.Groups[2].Value,
                             match.Groups[3].Value
                         )];
@@ -85,7 +84,7 @@ public sealed class Day07 : ISolver
 
     static (int, int) Interpolate((int X, int Y) A, (int X, int Y) B) =>
             ((A.X + B.X) / 2, (A.Y + B.Y) / 2);
-    static (int, int)? Resolve(string key, Dictionary<string, List<Direction>> map)
+    static (int, int)? Resolve(string key, Dictionary<string, List<Operation>> map)
     {
         if (!map.ContainsKey(key))
         {
@@ -95,21 +94,21 @@ public sealed class Day07 : ISolver
         {
             switch (dir)
             {
-                case Direction.At(int X, int Y):
+                case Operation.At(int X, int Y):
                     return(X, Y);
-                case Direction.From(int X, int Y, string Source):
+                case Operation.From(int X, int Y, string Source):
                     var res = Resolve(Source, map);
                     if (res is not null)
                         return AddOffset(res.GetValueOrDefault(), X, Y);
                     break;
-                case Direction.Between(string A, string B):
+                case Operation.Between(string A, string B):
                     var ra = Resolve(A, map);
                     var rb = Resolve(B, map);
                     if (ra is not null && rb is not null)
                         return Interpolate(ra.GetValueOrDefault(), rb.GetValueOrDefault());
                     break;
                 default:
-                    throw new ArgumentOutOfRangeException(nameof(Direction));
+                    throw new ArgumentOutOfRangeException(nameof(Operation));
             }
         }
         return null;
@@ -151,15 +150,15 @@ public sealed class Day07 : ISolver
             {
                 switch (dir)
                 {
-                    case Direction.At(int X, int Y):
+                    case Operation.At(int X, int Y):
                         solver.Add(ctx.MkEq(GetOrCreate($"{key}_X"), ctx.MkInt(X)));
                         solver.Add(ctx.MkEq(GetOrCreate($"{key}_Y"), ctx.MkInt(Y)));
                         break;
-                    case Direction.From(int X, int Y, string Source):
+                    case Operation.From(int X, int Y, string Source):
                         solver.Add(ctx.MkEq(GetOrCreate($"{key}_X"), ctx.MkAdd(GetOrCreate($"{Source}_X"), ctx.MkInt(X))));
                         solver.Add(ctx.MkEq(GetOrCreate($"{key}_Y"), ctx.MkAdd(GetOrCreate($"{Source}_Y"), ctx.MkInt(Y))));
                         break;
-                    case Direction.Between(string A, string B):
+                    case Operation.Between(string A, string B):
                         solver.Add(ctx.MkEq(
                             ctx.MkMul(ctx.MkInt(2), GetOrCreate($"{key}_X")),
                             ctx.MkAdd(GetOrCreate($"{A}_X"), GetOrCreate($"{B}_X"))));
@@ -168,7 +167,7 @@ public sealed class Day07 : ISolver
                             ctx.MkAdd(GetOrCreate($"{A}_Y"), GetOrCreate($"{B}_Y"))));
                         break;
                     default:
-                        throw new ArgumentOutOfRangeException(nameof(Direction));
+                        throw new ArgumentOutOfRangeException(nameof(Operation));
                 }
             }
         }

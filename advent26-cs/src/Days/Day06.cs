@@ -1,6 +1,5 @@
 using System.Runtime.InteropServices;
-using Microsoft.VisualBasic;
-namespace AdventOfCode.Days;
+namespace AdventOfCode.Days.Day06;
 
 [Day(6)]
 public sealed class Day06 : ISolver
