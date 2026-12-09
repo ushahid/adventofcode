@@ -29,10 +29,26 @@ public sealed class Day08 : ISolver
         return str[start_idx..(start_idx + passParams.Length)];
     }
 
+    private static char GetLetterN(long n, string Seed)
+    {
+        while (n > Seed.Length)
+        {
+            n -= Seed.Length;
+            long chunkLength = (long)Math.Round(Math.Sqrt(2.0 * n));
+            n = chunkLength * (chunkLength + 1) / 2 - n + chunkLength;
+        }
+        return Seed[(int) n - 1];
+    }
+
     public string PartTwo(string input)
     {
         var oldParams = ParseInput(input);
         var passParams = oldParams with {Start = oldParams.Start + 100000000000000};
-        return "Not Implemented";
+        char[] pass = [];
+        for(long i = passParams.Start; i < passParams.Start + passParams.Length; i++)
+        {
+            pass = [.. pass, GetLetterN(i, passParams.Seed)];
+        }
+        return new string(pass);
     }
 }
