@@ -137,11 +137,12 @@ public sealed class Day10 : ISolver
 
         foreach (var map in maps)
         {
+            var distToShelter = BuildShelterDistanceMaps(map, deltas);
             int cost = -1;
             var bestG = new Dictionary<Position[], int>(new ArrayEqualityComparer<Position>());
             var frontier = new PriorityQueue<Position[], int>();
 
-            int startH = Heuristic(map.Robots, map.Shelters);
+            int startH = Heuristic(map.Robots, distToShelter);
             bestG[map.Robots] = 0;
             frontier.Enqueue(map.Robots, startH);
 
@@ -174,7 +175,7 @@ public sealed class Day10 : ISolver
                         continue;
 
                     bestG[allNext] = nextG;
-                    int f = nextG + Heuristic(allNext, map.Shelters);
+                    int f = nextG + Heuristic(allNext, distToShelter);
                     frontier.Enqueue(allNext, f);
                 }
             }
@@ -191,15 +192,50 @@ public sealed class Day10 : ISolver
 
         return totalCost.ToString();
     }
-    
 
-    private static int Heuristic(Position[] robots, Position[] shelters)
+    private static int[][,] BuildShelterDistanceMaps(Map map, Position[] deltas)
+    {
+        var mapsByShelter = new int[map.Shelters.Length][,];
+        for (int i = 0; i < map.Shelters.Length; i++)
+        {
+            var dist = new int[map.NumRows, map.NumCols];
+            for (int r = 0; r < map.NumRows; r++)
+                for (int c = 0; c < map.NumCols; c++)
+                    dist[r, c] = int.MaxValue / 4;
+
+            var shelter = map.Shelters[i];
+            var queue = new Queue<Position>();
+            dist[shelter.Row, shelter.Col] = 0;
+            queue.Enqueue(shelter);
+
+            while (queue.Count > 0)
+            {
+                var curr = queue.Dequeue();
+                int nextDist = dist[curr.Row, curr.Col] + 1;
+                foreach (var d in deltas)
+                {
+                    int nr = curr.Row + d.Row;
+                    int nc = curr.Col + d.Col;
+                    if (nr >= 0 && nr < map.NumRows && nc >= 0 && nc < map.NumCols
+                        && map.Grid[nr, nc] != '#' && dist[nr, nc] > nextDist)
+                    {
+                        dist[nr, nc] = nextDist;
+                        queue.Enqueue(new Position(nr, nc));
+                    }
+                }
+            }
+
+            mapsByShelter[i] = dist;
+        }
+        return mapsByShelter;
+    }
+
+    private static int Heuristic(Position[] robots, int[][,] distToShelter)
     {
         int maxDist = 0;
         for (int i = 0; i < robots.Length; i++)
         {
-            int dist = Math.Abs(robots[i].Row - shelters[i].Row)
-                    + Math.Abs(robots[i].Col - shelters[i].Col);
+            int dist = distToShelter[i][robots[i].Row, robots[i].Col];
             if (dist > maxDist)
                 maxDist = dist;
         }
