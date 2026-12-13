@@ -33,7 +33,7 @@ public sealed class Day12 : ISolver
             ['.'] = CreateBaseDotSteps()
         };
 
-        // 1 mundane pass + 9 recursive passes (matching the reference implementation)
+        // 1 mundane pass + 9 recursive passes
         var passes = new List<Func<RoomData, Dictionary<int, char>>> { r => r.Mundane };
         for (int i = 0; i < 9; i++)
         {
